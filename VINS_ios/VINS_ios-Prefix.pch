@@ -1,9 +1,5 @@
 
 
-#ifdef __cplusplus
-#import <opencv2/opencv.hpp>
-#endif
-
 #import <Availability.h>
 
 #ifndef __IPHONE_5_0
@@ -13,4 +9,22 @@
 #ifdef __OBJC__
     #import <UIKit/UIKit.h>
     #import <Foundation/Foundation.h>
+#endif
+
+// Save Apple's NO macro, undef it for OpenCV, then restore after OpenCV import.
+// OpenCV stitching headers use 'NO' as an enum value which conflicts with
+// Objective-C's #define NO ((BOOL)0).
+#ifdef __cplusplus
+#  ifdef NO
+#    pragma push_macro("NO")
+#    undef NO
+#    define _VINS_NO_WAS_DEFINED
+#  endif
+
+#  import <opencv2/opencv.hpp>
+
+#  ifdef _VINS_NO_WAS_DEFINED
+#    pragma pop_macro("NO")
+#    undef _VINS_NO_WAS_DEFINED
+#  endif
 #endif
